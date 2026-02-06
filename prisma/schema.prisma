@@ -1,0 +1,210 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ─── AUTH ────────────────────────────────────────────────────────────
+
+model User {
+  id             String   @id @default(uuid())
+  email          String   @unique
+  name           String?
+  hashedPassword String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  visits     Visit[]
+  places     Place[]
+  trips      Trip[]
+  trackers   Tracker[]
+  shareLinks ShareLink[]
+}
+
+// ─── GEOGRAPHY ───────────────────────────────────────────────────────
+
+model Country {
+  id       String  @id @default(uuid())
+  isoCode  String  @unique
+  name     String
+  region   String?
+
+  states     State[]
+  cities     City[]
+  majorCities MajorCity[]
+}
+
+model State {
+  id          String  @id @default(uuid())
+  code        String
+  name        String
+  countryId   String
+  country     Country @relation(fields: [countryId], references: [id])
+
+  cities      City[]
+  majorCities MajorCity[]
+
+  @@unique([countryId, code])
+}
+
+model City {
+  id        String  @id @default(uuid())
+  name      String
+  countryId String
+  stateId   String?
+
+  country   Country @relation(fields: [countryId], references: [id])
+  state     State?  @relation(fields: [stateId], references: [id])
+  places    Place[]
+
+  @@index([countryId])
+  @@index([stateId])
+}
+
+model MajorCity {
+  id          String  @id @default(uuid())
+  cityName    String
+  entityType  String
+  countryId   String?
+  stateId     String?
+
+  country     Country? @relation(fields: [countryId], references: [id])
+  state       State?   @relation(fields: [stateId], references: [id])
+
+  @@index([entityType, countryId])
+  @@index([entityType, stateId])
+}
+
+// ─── TRIPS ───────────────────────────────────────────────────────────
+
+model Trip {
+  id        String    @id @default(uuid())
+  userId    String
+  name      String
+  startDate DateTime?
+  endDate   DateTime?
+  notes     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  places    Place[]
+  tripCountries TripCountry[]
+  tripCities    TripCity[]
+
+  @@index([userId])
+}
+
+model TripCountry {
+  id        String @id @default(uuid())
+  tripId    String
+  countryId String
+  trip      Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@unique([tripId, countryId])
+}
+
+model TripCity {
+  id     String @id @default(uuid())
+  tripId String
+  cityId String
+  trip   Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@unique([tripId, cityId])
+}
+
+// ─── VISITS ──────────────────────────────────────────────────────────
+
+model Visit {
+  id               String    @id @default(uuid())
+  userId           String
+  entityType       String
+  entityId         String
+  dateFirstVisited DateTime?
+  dateLastVisited  DateTime?
+  notes            String?
+  createdAt        DateTime  @default(now())
+
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, entityType, entityId])
+  @@index([userId])
+  @@index([entityType, entityId])
+}
+
+// ─── PLACES ──────────────────────────────────────────────────────────
+
+model Place {
+  id             String    @id @default(uuid())
+  userId         String
+  cityId         String
+  tripId         String?
+  name           String
+  category       String
+  visitedOn      DateTime?
+  recommendation String    @default("neutral")
+  notes          String?
+  tags           String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  city           City      @relation(fields: [cityId], references: [id])
+  trip           Trip?     @relation(fields: [tripId], references: [id])
+
+  @@index([userId])
+  @@index([cityId])
+  @@index([tripId])
+}
+
+// ─── TRACKERS ────────────────────────────────────────────────────────
+
+model Tracker {
+  id        String   @id @default(uuid())
+  userId    String
+  name      String
+  type      String
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     TrackerItem[]
+
+  @@index([userId])
+}
+
+model TrackerItem {
+  id         String    @id @default(uuid())
+  trackerId  String
+  name       String
+  location   String?
+  countryId  String?
+  cityId     String?
+  visited    Boolean   @default(false)
+  visitedOn  DateTime?
+  notes      String?
+  imageUrl   String?
+
+  tracker    Tracker   @relation(fields: [trackerId], references: [id], onDelete: Cascade)
+
+  @@index([trackerId])
+}
+
+// ─── SHARING ─────────────────────────────────────────────────────────
+
+model ShareLink {
+  id        String    @id @default(uuid())
+  userId    String
+  scopeType String
+  scopeId   String
+  token     String   @unique
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([token])
+  @@index([userId])
+}
