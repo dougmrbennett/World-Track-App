@@ -50,7 +50,7 @@ export default function PlaceForm({
   const [name, setName] = useState(place?.name ?? "");
   const [category, setCategory] = useState(place?.category ?? "");
   const [visitedOn, setVisitedOn] = useState(place?.visitedOn ?? "");
-  const [recommendation, setRecommendation] = useState(
+  const [recommendation, setRecommendation] = useState<string>(
     place?.recommendation ?? ""
   );
   const [notes, setNotes] = useState(place?.notes ?? "");

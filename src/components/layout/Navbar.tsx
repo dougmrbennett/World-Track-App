@@ -8,8 +8,10 @@ const navLinks = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/countries", label: "Countries" },
   { href: "/trips", label: "Trips" },
+  { href: "/places", label: "Places" },
   { href: "/trackers", label: "Trackers" },
   { href: "/search", label: "Search" },
+  { href: "/settings", label: "Settings" },
 ];
 
 export default function Navbar() {

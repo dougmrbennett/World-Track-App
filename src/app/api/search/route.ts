@@ -21,16 +21,23 @@ export async function GET(request: NextRequest) {
 
     const query = parsed.data.q;
 
+    // SQLite LIKE is case-insensitive by default for ASCII
     const [countries, states, cities, places] = await Promise.all([
       prisma.country.findMany({
         where: {
-          name: { contains: query, mode: "insensitive" },
+          OR: [
+            { name: { contains: query } },
+            { isoCode: { contains: query } },
+          ],
         },
         take: 10,
       }),
       prisma.state.findMany({
         where: {
-          name: { contains: query, mode: "insensitive" },
+          OR: [
+            { name: { contains: query } },
+            { code: { contains: query } },
+          ],
         },
         include: {
           country: true,
@@ -39,7 +46,7 @@ export async function GET(request: NextRequest) {
       }),
       prisma.city.findMany({
         where: {
-          name: { contains: query, mode: "insensitive" },
+          name: { contains: query },
         },
         include: {
           country: true,
@@ -49,7 +56,7 @@ export async function GET(request: NextRequest) {
       }),
       prisma.place.findMany({
         where: {
-          name: { contains: query, mode: "insensitive" },
+          name: { contains: query },
         },
         include: {
           city: {
