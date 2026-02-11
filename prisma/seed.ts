@@ -1,7 +1,9 @@
 import { PrismaClient } from "../src/generated/prisma/client";
+import { PrismaLibSql } from "@prisma/adapter-libsql";
 import bcrypt from "bcryptjs";
 
-const prisma = new PrismaClient();
+const adapter = new PrismaLibSql({ url: `file:${process.cwd()}/dev.db` });
+const prisma = new PrismaClient({ adapter });
 
 async function main() {
   console.log("Cleaning existing data...");
@@ -313,8 +315,7 @@ async function main() {
       ...europeCountries,
       ...oceaniaCountries,
     ],
-    skipDuplicates: true,
-  });
+      });
 
   const totalCountries = await prisma.country.count();
   console.log(`Created ${totalCountries} countries`);
@@ -633,8 +634,7 @@ async function main() {
       { tripId: trip3.id, countryId: us.id },
       { tripId: trip4.id, countryId: mx.id },
     ],
-    skipDuplicates: true,
-  });
+      });
 
   // ═══════════════════════════════════════════════════════════════════════
   // 8. TRIP CITY ASSOCIATIONS
@@ -663,8 +663,7 @@ async function main() {
       // Mexico trip
       { tripId: trip4.id, cityId: cityIdMap["MX:Mexico City"] },
     ],
-    skipDuplicates: true,
-  });
+      });
 
   // ═══════════════════════════════════════════════════════════════════════
   // 9. COUNTRY VISITS (~12)
